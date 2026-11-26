@@ -1,17 +1,103 @@
-# flutter_clean_starter
+# قالب البداية المعماري لتطبيقات Flutter (`flutter_clean_starter`)
 
-A new Flutter project.
+مرحباً بكم في المستودع الأساسي القابل لإعادة الاستخدام (**GitHub Starter Template**) المخصّص لمسار التدريب الجامعي والمعسكرات البرمجية (**University / Bootcamp Track**).
 
-## Getting Started
+صُمّم هذا القالب ليكون أكثر من مجرد ملفات جاهزة؛ فهو **محاكاة عملية لبيئة عمل فريق هندسي حقيقي (Team Workflow Simulation)** يجمع بين معمارية **`Clean Architecture`** الصارمة، وإدارة الحالة باستخدام **`BLoC`**، وحقن الاعتماديات عبر **`GetIt`**، والتكامل المستمر التدريجي عبر **`GitHub Actions`**.
 
-This project is a starting point for a Flutter application.
+---
 
-A few resources to get you started if this is your first Flutter project:
+## دليل العمل الجماعي داخل الفريق (Team Workflow Playbook)
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+لكي يتدرّب الطلاب على العمل الجماعي الاحترافي كما يحدث في شركات البرمجيات، يُبنى هذا المستودع خطوةً بخطوة مع توزيع افتراضي للمسؤوليات بين أدوار الفريق المختلفة:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+### 1. توزيع الأدوار داخل الفريق (Simulated Team Roles)
+
+| الدور داخل الفريق | المسؤولية الأساسية | النطاق التقني |
+| :--- | :--- | :--- |
+| **Tech Lead / Architect** | وضع القواعد المعمارية، مراجعة الـ `Pull Requests`، وتنظيم قوالب التعاون | `GEMINI.md`, `.github/`, `pubspec.yaml` |
+| **Core / Domain Engineer** | تصميم طبقة الأخطاء وعقود حالات الاستخدام النقية | `lib/core/error/`, `lib/core/usecases/` |
+| **Infrastructure / Data Engineer** | إعداد طبقة الشبكة وحاوية حقن الاعتماديات | `lib/core/network/`, `lib/core/di/` |
+| **UI / Design System Engineer** | توحيد التصميم (`Material 3`) وقواعد التجاوب مع الشاشات | `lib/core/theme/`, `lib/core/utils/`, `lib/main.dart` |
+| **DevOps / QA Engineer** | كتابة الاختبارات الآلية وبناء مسارات `CI/CD` التدريجية | `test/`, `.github/workflows/`, `docs/workflows/` |
+
+### 2. دورة حياة المهمة داخل الفريق (From Issue to Merge)
+
+عند استخدام هذا القالب في مشروع جماعي، يتبع كل عضو في الفريق الخطوات التالية لكل مهمة:
+
+1. **اختيار المهمة (`GitHub Issue`):** يتسلّم المطور تذكرة محددة النطاق (مثلاً: `#1 إعداد قواعد المشروع`).
+2. **إنشاء فرع مستقل (`Feature Branch`):** ينشئ فرعاً خاصاً بالمهمة من `develop` أو `main` مثل `feat/step-02-core-errors` لتجنّب التعديل المباشر على الفرع الرئيسي.
+3. **التنفيذ والتحقق المحلي (`Local Quality Gate`):** يكتب الكود وفق قواعد `GEMINI.md` ثم يتحقق محلياً عبر:
+   ```bash
+   dart format .
+   flutter analyze
+   flutter test
+   ```
+4. **التوثيق المتزامن مع الـ `Commit`:** يُحدّث قسم الخطوة المطابق في ملف `README.md` باللغة العربية، ثم يرفع الـ `Commit` بصيغة `Conventional Commits`:
+   `<type>(step-XX): <short description>`
+5. **فتح طلب دمج (`Pull Request`):** يفتح `PR` باستخدام القالب `.github/PULL_REQUEST_TEMPLATE.md` مع ربط التذكرة عبر `Closes #X`.
+6. **مراجعة الكود والدمج (`Code Review & Merge`):** يراجع زميل الفريق الكود ويتأكد من نجاح فحوصات `GitHub Actions` قبل إتمام الدمج.
+
+> **ملاحظة تعليمية حول سجل `Git` في هذا القالب:**
+> في هذا المستودع القالبي تم الاحتفاظ بجميع الـ `Commits` بشكل خطّي متسلسل على فرع `main` لتسهيل تتبّع الخطوات بترتيب زمني واضح عبر `git log --oneline`، بينما تُعرض أسماء الفروع وأرقام الـ `Issues` داخل كل خطوة في `README.md` لمحاكاة أسلوب التعاون الجماعي الذي سيطبّقه الفريق في مشاريعه الفعلية.
+
+### 3. الهيكل المعماري المعتمد (`Feature-First Clean Architecture`)
+
+```text
+lib/
+├── core/                  # المكونات المشتركة بين جميع الميزات (ملكية مشتركة بإشراف Tech Lead)
+│   ├── di/                # حاوية حقن الاعتماديات (GetIt)
+│   ├── error/             # الاستثناءات (Exceptions) والأخطاء المجردة (Failures)
+│   ├── network/           # عميل الشبكة المركزي (DioClient)
+│   ├── theme/             # ثيم Material 3 للوضعين الفاتح والداكن
+│   ├── usecases/          # العقود الأساسية لحالات الاستخدام (UseCase & StreamUseCase)
+│   └── utils/             # أداة التجاوب مع أحجام الشاشات (Responsive)
+└── features/              # كل مطور يعمل على مجلد ميزة مستقل لتقليل Merge Conflicts
+    └── <feature_name>/
+        ├── data/          # Models, DataSources, Repository Implementations
+        ├── domain/        # Pure Dart: Entities, Repository Contracts, UseCases
+        └── presentation/  # BLoC (Events/States), Pages, Widgets
+```
+
+---
+
+## سجل خطوات البناء المتزامن مع `Git` (Build Log)
+
+- [الخطوة 01: إعداد قواعد المشروع والحزم الأساسية وقوالب التعاون على GitHub](#الخطوة-01-إعداد-قواعد-المشروع-والحزم-الأساسية-وقوالب-التعاون-على-github)
+
+---
+
+## الخطوة 01: إعداد قواعد المشروع والحزم الأساسية وقوالب التعاون على GitHub
+
+### بطاقة المهمة الجماعية (Team Task Card)
+- **الدور المسؤول:** `Tech Lead / Architect`
+- **الفرع المقترح (محاكاة الفريق):** `chore/step-01-rules-and-templates`
+- **ربط التذكرة (محاكاة الفريق):** `Issue #1` → `PR #1 (Closes #1)`
+- **رسالة الـ Commit المطابقة:** `chore(step-01): add agent rules and github collaboration templates`
+- **نقطة التسليم للفريق (Team Handoff):** بعد دمج هذه الخطوة، يملك جميع أعضاء الفريق (والوكلاء الأذكياء) دستوراً هندسياً موحداً في `GEMINI.md`، وحزم المعمارية المثبتة في `pubspec.yaml`، وقالب مراجعة موحّد لـ `Pull Requests` قبل كتابة أول سطر كود في `lib/core/`.
+
+### الهدف
+تأسيس «دستور المشروع» وبيئة العمل المشتركة قبل البدء في البرمجة، وذلك عبر:
+1. تثبيت الحزم الأساسية للمعمارية وإدارة الحالة والاختبارات في `pubspec.yaml`.
+2. كتابة ملف `GEMINI.md` لتثبيت قواعد `Clean Architecture`، وحالات الواجهة الإلزامية، والتوثيق المتزامن، وترقية `CI/CD` التدريجية.
+3. إنشاء قالب `Pull Request` احترافي لتوحيد جودة مراجعة الكود (`Code Review`) بين أعضاء الفريق.
+4. إنشاء دليل العمل الجماعي في `README.md` وتوثيق الخطوة الأولى بالتزامن مع أول `Commit` عملي.
+
+### الملفات المُنشأة / المُعدّلة
+- **`pubspec.yaml`** *(تعديل)*: إضافة الحزم الأساسية (`flutter_bloc`, `equatable`, `dartz`, `get_it`, `dio`) وحزم الاختبار (`bloc_test`, `mocktail`).
+- **`GEMINI.md`** *(جديد)*: القواعد الإلزامية لأي مطور أو وكيل ذكي يعمل على مشاريع مبنية من هذا القالب (فصل طبقة `domain`، استخدام `BLoC` + `GetIt`، حالات الواجهة الأربعة، التوثيق المتزامن، بوابة الجودة قبل كل `Commit`، وقاعدة عدم إعادة كتابة `GitHub Actions` من الصفر والاعتماد على النسخ من `docs/workflows/`).
+- **`.github/PULL_REQUEST_TEMPLATE.md`** *(جديد)*: قالب موحّد لطلبات الدمج يضم الملخص، وربط التذكرة (`Closes #`)، وقائمة فحص طبقات المعمارية (`Data / Domain / BLoC / UI / Tests`)، وجدول لقطات الشاشة، وفحوصات ما قبل الدمج.
+- **`README.md`** *(تعديل)*: تأسيس دليل الفريق وتوثيق الخطوة `01`.
+
+### السبب المعماري
+في المشاريع الجماعية، تبدأ أغلب المشاكل عندما يكتب كل مطور الكود بأسلوبه الخاص (استيراد `Dio` داخل `Domain`، نسيان حالة الخطأ أو التحميل، أو فتح `PR` بدون وصف واضح). البدء بملف `GEMINI.md` وقالب `PULL_REQUEST_TEMPLATE.md` يفرض **اتفاقية هندسية مبكرة (Architecture Contract)** تقلّل من النقاشات المتكررة أثناء الـ `Code Review` وتضمن اتساق الكود طوال المسار التدريبي. كما أن تثبيت الحزم المشتركة مرة واحدة في البداية يمنع تعارضات ملف `pubspec.lock` بين المطورين في الخطوات اللاحقة.
+
+### أمر التحقق وقائمة فحص المراجع (Verification & Reviewer Checklist)
+```bash
+dart format --output=none --set-exit-if-changed .
+flutter analyze
+flutter test
+```
+- **فحص المراجع (`Code Reviewer`):**
+  - التأكد من نجاح `flutter pub get` ووجود جميع الحزم السبع في `pubspec.yaml`.
+  - مراجعة وضوح القواعد الست داخل `GEMINI.md` وعدم تعارضها.
+  - التأكد من ظهور قالب الـ `PR` في المسار الصحيح `.github/PULL_REQUEST_TEMPLATE.md`.
