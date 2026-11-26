@@ -65,6 +65,7 @@ lib/
 - [الخطوة 01: إعداد قواعد المشروع والحزم الأساسية وقوالب التعاون على GitHub](#الخطوة-01-إعداد-قواعد-المشروع-والحزم-الأساسية-وقوالب-التعاون-على-github)
 - [الخطوة 02: بناء طبقة معالجة الأخطاء وقاعدة حالات الاستخدام](#الخطوة-02-بناء-طبقة-معالجة-الأخطاء-وقاعدة-حالات-الاستخدام)
 - [الخطوة 03: تهيئة عميل الشبكة وحاوية حقن الاعتماديات](#الخطوة-03-تهيئة-عميل-الشبكة-وحاوية-حقن-الاعتماديات)
+- [الخطوة 04: إعداد ثيم Material 3 وأداة التجاوب مع الشاشات ونقطة البداية](#الخطوة-04-إعداد-ثيم-material-3-وأداة-التجاوب-مع-الشاشات-ونقطة-البداية)
 
 ---
 
@@ -179,3 +180,43 @@ flutter test
   - التأكد من عدم استخدام `print()` داخل `dio_client.dart` وتفعيل الـ Logging في وضع `kDebugMode` افتراضياً.
   - التأكد من أن `DioClient` مسجّل داخل `sl` كـ `LazySingleton` مع فحص `!sl.isRegistered<DioClient>()` لتفادي أخطاء إعادة التهيئة في الاختبارات.
   - التأكد من وضوح تعليقات قسم `// Features` لإرشاد باقي أعضاء الفريق عند إضافة ميزاتهم.
+
+---
+
+## الخطوة 04: إعداد ثيم Material 3 وأداة التجاوب مع الشاشات ونقطة البداية
+
+### بطاقة المهمة الجماعية (Team Task Card)
+- **الدور المسؤول:** `UI / Design System Engineer`
+- **الفرع المقترح (محاكاة الفريق):** `feat/step-04-theme-responsive`
+- **ربط التذكرة (محاكاة الفريق):** `Issue #4` → `PR #4 (Closes #4)`
+- **رسالة الـ Commit المطابقة:** `feat(step-04): add material 3 theme and responsive utility`
+- **نقطة التسليم للفريق (Team Handoff):** بعد دمج هذه الخطوة، يعتمد جميع **مطوري الواجهات (`UI Developers`)** على `AppTheme` للألوان والتنسيقات وعلى `ResponsiveLayout` لضمان توافق كل شاشة مع الجوال والتابلت وسطح المكتب، كما أصبحت نقطة البداية `main.dart` تهيئ `di.init()` تلقائياً قبل تشغيل التطبيق.
+
+### الهدف
+توحيد الهوية البصرية ونظام التجاوب مع الشاشات وربط تهيئة التطبيق في `main.dart`:
+1. إنشاء ثيم `Material 3` نظيف يدعم الوضعين الفاتح والداكن (`Light` & `Dark`).
+2. بناء أداة `Responsive` وودجت `ResponsiveLayout` بنقاط توقف (`Breakpoints`) معيارية (`mobile < 600`، `tablet 600–1023`، `desktop >= 1024`).
+3. تحديث `lib/main.dart` لاستدعاء `di.init()` وعرض شاشة جاهزية مبدئية تؤكد عمل القالب وتجاوبه مباشرة، مع تحديث الاختبار المبدئي في `test/widget_test.dart`.
+
+### الملفات المُنشأة / المُعدّلة
+- **`lib/core/theme/app_theme.dart`** *(جديد)*: يوفّر `AppTheme.lightTheme` و `AppTheme.darkTheme` المعتمدَين على `ColorScheme.fromSeed` و `useMaterial3: true` مع تنسيقات موحّدة لـ `AppBar` و `Card` وحقول الإدخال والأزرار.
+- **`lib/core/utils/responsive.dart`** *(جديد)*: يحتوي على التعداد `DeviceScreenType` ودوال الفحص الموحدة في `Responsive` (`isMobile` / `isTablet` / `isDesktop` ودوال العرض النقية القابلة للاختبار)، إضافةً إلى ودجت `ResponsiveLayout` المبني على `LayoutBuilder` والذي يقبل `mobile` و `tablet` و `desktop` مع تراجع تلقائي ذكي (`desktop -> tablet -> mobile`).
+- **`lib/main.dart`** *(تعديل)*: استدعاء `WidgetsFlutterBinding.ensureInitialized()` ثم `await di.init()`، وتشغيل `StarterApp` بثيم `AppTheme` وشاشة `TemplateReadyPage` التجريبية التي تعرض نوع التخطيط النشط حالياً (`Mobile / Tablet / Desktop Layout`).
+- **`test/widget_test.dart`** *(تعديل)*: استبدال اختبار العداد الافتراضي باختبار يتحقق من تهيئة `di.init()` وعرض شاشة جاهزية القالب بنجاح.
+- **`README.md`** *(تعديل)*: تحديث فهرس الخطوات وإضافة توثيق الخطوة `04`.
+
+### السبب المعماري
+- **نظام تصميم مركزي (`Single Source of Truth`):** منع كتابة ألوان عشوائية (`Hardcoded Colors`) داخل شاشات الميزات، مما يضمن اتساق الواجهة بين جميع أعضاء الفريق ودعم الوضع الداكن (`Dark Mode`) دون جهد إضافي.
+- **استخدام `LayoutBuilder` داخل `ResponsiveLayout`:** على عكس الاعتماد الكلي على `MediaQuery`، يسمح `LayoutBuilder` لأي مكون فرعي بالتكيّف مع المساحة المتاحة له فعلياً (مثل العرض داخل نافذة جانبية أو شاشة مقسّمة)، مع فصل دوال الحساب النقية (`isMobileWidth`, `isTabletWidth`, `isDesktopWidth`) لتسهيل كتابة اختبارات الوحدات في الخطوة التالية.
+- **تهيئة `di.init()` قبل `runApp()`:** تضمن جاهزية `DioClient` وجميع الاعتماديات المسجلة في `sl` قبل بناء أي ودجت أو إنشاء أي `BLoC`.
+
+### أمر التحقق وقائمة فحص المراجع (Verification & Reviewer Checklist)
+```bash
+dart format --output=none --set-exit-if-changed .
+flutter analyze
+flutter test
+```
+- **فحص المراجع (`Code Reviewer`):**
+  - التحقق من أن نقاط التوقف مطابقة تماماً للدستور (`mobile < 600`، `tablet 600–1023`، `desktop >= 1024`).
+  - التأكد من تشغيل `WidgetsFlutterBinding.ensureInitialized()` و `await di.init()` قبل `runApp(...)`.
+  - التأكد من نجاح `test/widget_test.dart` بعد إزالة شاشة العداد الافتراضية.
