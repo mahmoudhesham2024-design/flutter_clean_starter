@@ -64,6 +64,7 @@ lib/
 
 - [الخطوة 01: إعداد قواعد المشروع والحزم الأساسية وقوالب التعاون على GitHub](#الخطوة-01-إعداد-قواعد-المشروع-والحزم-الأساسية-وقوالب-التعاون-على-github)
 - [الخطوة 02: بناء طبقة معالجة الأخطاء وقاعدة حالات الاستخدام](#الخطوة-02-بناء-طبقة-معالجة-الأخطاء-وقاعدة-حالات-الاستخدام)
+- [الخطوة 03: تهيئة عميل الشبكة وحاوية حقن الاعتماديات](#الخطوة-03-تهيئة-عميل-الشبكة-وحاوية-حقن-الاعتماديات)
 
 ---
 
@@ -141,3 +142,40 @@ flutter test
   - التأكد من خلو `lib/core/error/` و `lib/core/usecases/usecase.dart` تماماً من أي `import` لـ `package:flutter/` أو `package:dio/`.
   - التأكد من أن `Failure` و `NoParams` يرثان من `Equatable` ويُعرّفان `props` بدقة.
   - التأكد من أن `ServerFailure` يتضمن `statusCode` داخل `props` لضمان دقة المقارنة في اختبارات `bloc_test`.
+
+---
+
+## الخطوة 03: تهيئة عميل الشبكة وحاوية حقن الاعتماديات
+
+### بطاقة المهمة الجماعية (Team Task Card)
+- **الدور المسؤول:** `Infrastructure / Data Engineer`
+- **الفرع المقترح (محاكاة الفريق):** `feat/step-03-network-di`
+- **ربط التذكرة (محاكاة الفريق):** `Issue #3` → `PR #3 (Closes #3)`
+- **رسالة الـ Commit المطابقة:** `feat(step-03): configure dio network client and service locator`
+- **نقطة التسليم للفريق (Team Handoff):** أصبح بإمكان **مطوري الميزات (`Feature Developers`)** استهلاك `DioClient` الجاهز عبر `sl<DioClient>()` داخل الـ `RemoteDataSources` دون إعادة تهيئة `Dio` في كل ميزة، مع قسم واضح داخل `injection_container.dart` (`// Features`) لتسجيل كل ميزة جديدة بأقل قدر ممكن من `Merge Conflicts`.
+
+### الهدف
+توفير بنية تحتية مركزية للاتصال بالشبكة وإدارة دورة حياة الكائنات (`Dependency Injection`):
+1. إعداد `DioClient` بخصائص `BaseOptions` مرنة (`baseUrl`، وفترات الانتظار `Timeouts`، وترويسات `JSON`) مع `Logging Interceptor` نظيف يعمل في وضع التطوير فقط.
+2. تهيئة حاوية حقن الاعتماديات `GetIt` (`sl`) مع تنظيم واضح لأقسام التسجيل (`Features` / `Core` / `External`) ونموذج إرشادي لتسجيل الميزات المستقبلية.
+
+### الملفات المُنشأة / المُعدّلة
+- **`lib/core/network/dio_client.dart`** *(جديد)*: غلاف منظم فوق حزمة `dio` يضبط `connectTimeout` و `receiveTimeout` و `sendTimeout` وترويسات `application/json`، ويوفر دوال مختصرة (`get`, `post`, `put`, `patch`, `delete`)، إضافةً إلى `_LoggingInterceptor` يستخدم `dart:developer` (`log`) بدلاً من `print` ليبقى صامتاً في بيئة الإنتاج (`Release`).
+- **`lib/core/di/injection_container.dart`** *(جديد)*: يعرّف `final GetIt sl = GetIt.instance;` ودالة التهيئة `init({String baseUrl = ''})` التي تسجل `DioClient` كـ `LazySingleton` وتترك علامات واضحة (`// Features`, `// Core`, `// External`) لتوسيع الفريق لاحقاً.
+- **`README.md`** *(تعديل)*: تحديث فهرس الخطوات وإضافة توثيق الخطوة `03`.
+
+### السبب المعماري
+- **مركزية طبقة الشبكة (`Single Point of Configuration`):** عندما يحتاج الفريق لاحقاً لإضافة `Auth Token Interceptor` أو تعديل مدة الـ `Timeout`، يكفي التعديل في `DioClient` مرة واحدة لينعكس تلقائياً على جميع الميزات. كما أن إتاحة تمرير كائن `Dio` اختياري في الباني (`Constructor`) تسهل كتابة اختبارات الوحدات عبر `mocktail`.
+- **التمييز بين `registerFactory` و `registerLazySingleton`:** تُسجّل الـ `BLoCs / Cubits` عبر `registerFactory` حتى تحصل كل شاشة على نسخة جديدة وتُغلق بشكل سليم عند الخروج، بينما تُسجّل الـ `UseCases` و `Repositories` و `DataSources` و `DioClient` عبر `registerLazySingleton` لتوفير الذاكرة ومشاركة الموارد الثقيلة.
+- **منع تحذيرات `avoid_print`:** الاعتماد على `dart:developer` مع `kDebugMode` يحافظ على سجل طلبات واضح للمطورين أثناء الـ `Debugging` بدون تلويث سجل الإنتاج أو كسر فحص `flutter analyze`.
+
+### أمر التحقق وقائمة فحص المراجع (Verification & Reviewer Checklist)
+```bash
+dart format --output=none --set-exit-if-changed .
+flutter analyze
+flutter test
+```
+- **فحص المراجع (`Code Reviewer`):**
+  - التأكد من عدم استخدام `print()` داخل `dio_client.dart` وتفعيل الـ Logging في وضع `kDebugMode` افتراضياً.
+  - التأكد من أن `DioClient` مسجّل داخل `sl` كـ `LazySingleton` مع فحص `!sl.isRegistered<DioClient>()` لتفادي أخطاء إعادة التهيئة في الاختبارات.
+  - التأكد من وضوح تعليقات قسم `// Features` لإرشاد باقي أعضاء الفريق عند إضافة ميزاتهم.
