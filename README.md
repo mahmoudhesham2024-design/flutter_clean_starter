@@ -66,6 +66,7 @@ lib/
 - [الخطوة 02: بناء طبقة معالجة الأخطاء وقاعدة حالات الاستخدام](#الخطوة-02-بناء-طبقة-معالجة-الأخطاء-وقاعدة-حالات-الاستخدام)
 - [الخطوة 03: تهيئة عميل الشبكة وحاوية حقن الاعتماديات](#الخطوة-03-تهيئة-عميل-الشبكة-وحاوية-حقن-الاعتماديات)
 - [الخطوة 04: إعداد ثيم Material 3 وأداة التجاوب مع الشاشات ونقطة البداية](#الخطوة-04-إعداد-ثيم-material-3-وأداة-التجاوب-مع-الشاشات-ونقطة-البداية)
+- [الخطوة 05: إعداد مسارات التكامل المستمر التدريجية واختبارات التجاوب](#الخطوة-05-إعداد-مسارات-التكامل-المستمر-التدريجية-واختبارات-التجاوب)
 
 ---
 
@@ -220,3 +221,76 @@ flutter test
   - التحقق من أن نقاط التوقف مطابقة تماماً للدستور (`mobile < 600`، `tablet 600–1023`، `desktop >= 1024`).
   - التأكد من تشغيل `WidgetsFlutterBinding.ensureInitialized()` و `await di.init()` قبل `runApp(...)`.
   - التأكد من نجاح `test/widget_test.dart` بعد إزالة شاشة العداد الافتراضية.
+
+---
+
+## الخطوة 05: إعداد مسارات التكامل المستمر التدريجية واختبارات التجاوب
+
+### بطاقة المهمة الجماعية (Team Task Card)
+- **الدور المسؤول:** `DevOps / QA Engineer`
+- **الفرع المقترح (محاكاة الفريق):** `ci/step-05-progressive-ci`
+- **ربط التذكرة (محاكاة الفريق):** `Issue #5` → `PR #5 (Closes #5)`
+- **رسالة الـ Commit المطابقة:** `ci(step-05): add progressive github actions workflows`
+- **نقطة التسليم للفريق (Team Handoff):** أصبح المستودع محمياً ببوابة جودة آلية على `GitHub Actions` لكل `Pull Request`، مع منهج تدريجي من 4 مستويات داخل `docs/workflows/` يرافق الفريق عبر مشاريع المعسكر الأربعة، إضافةً إلى حزمة اختبارات جاهزة للعمل فور نسخ القالب (`flutter test`).
+
+### الهدف
+تفعيل التحقق التلقائي من جودة الكود وتوفير مسار `CI/CD` تدريجي قابل للتطوير عبر 4 مشاريع تدريبية، مع كتابة اختبارات شاملة لأداة التجاوب:
+1. تفعيل `.github/workflows/ci.yml` بالمستوى الأول (`Format & Analyze`) على `main` و `develop`.
+2. حفظ المستويات الأربعة المرجعية داخل `docs/workflows/` لترقية `ci.yml` بنسخ الملف المطابق دون إعادة كتابته من الصفر.
+3. كتابة اختبارات وحدات وواجهات نظيفة في `test/core/responsive_test.dart` لضمان نجاح `flutter test` مباشرة بعد إنشاء أي مشروع من القالب.
+
+### منهج مسارات `GitHub Actions` التدريجية (4 Levels Across 4 Projects)
+
+| المستوى | الملف المرجعي داخل `docs/workflows/` | متى يُستخدم؟ | ما الذي يتحقق منه أو ينفّذه تلقائياً؟ |
+| :--- | :--- | :--- | :--- |
+| **Level 1** | `level1_lint.yml` *(مُفعّل افتراضياً في `ci.yml`)* | المشروع الأول | `dart format --output=none --set-exit-if-changed .` + `flutter analyze` على `push` و `pull_request` |
+| **Level 2** | `level2_test.yml` | المشروع الثاني | فحوصات المستوى الأول + تشغيل الاختبارات الآلية مع التغطية `flutter test --coverage` |
+| **Level 3** | `level3_apk_artifact.yml` | المشروع الثالث | التحليل والاختبارات + تجهيز `Java 17` وبناء `Release APK` ورفعه كـ `Artifact` عند الـ `push` |
+| **Level 4** | `level4_full_cd.yml` | المشروع الرابع | مسار `CD` كامل عند رفع `Tag` بصيغة `v*.*.*`: بوابة جودة → إصدار `GitHub Release` مع `APK` + نشر نسخة الويب إلى `GitHub Pages` |
+
+> **قاعدة ترقية الـ `CI/CD` للفريق (وفق `GEMINI.md`):**
+> عند الانتقال لمشروع أعلى في المسار التدريبي، **لا تُعد كتابة ملفات `GitHub Actions` من الصفر**؛ بل انسخ المستوى المناسب مباشرة إلى `.github/workflows/ci.yml`:
+> ```bash
+> # مثال عند الانتقال إلى المستوى الثاني في المشروع الثاني:
+> cp docs/workflows/level2_test.yml .github/workflows/ci.yml
+> ```
+
+### الملفات المُنشأة / المُعدّلة
+- **`.github/workflows/ci.yml`** *(جديد)*: المسار النشط حالياً (نسخة مطابقة تماماً للمستوى الأول `level1_lint.yml`).
+- **`docs/workflows/level1_lint.yml`** *(جديد)*: مرجع المستوى الأول — فحص التنسيق والتحليل الساكن.
+- **`docs/workflows/level2_test.yml`** *(جديد)*: مرجع المستوى الثاني — إضافة `flutter test --coverage`.
+- **`docs/workflows/level3_apk_artifact.yml`** *(جديد)*: مرجع المستوى الثالث — بناء `APK` ورفعه كـ `Artifact` لمدة 14 يوماً.
+- **`docs/workflows/level4_full_cd.yml`** *(جديد)*: مرجع المستوى الرابع — نشر تلقائي لـ `GitHub Release` و `GitHub Pages` عند إنشاء `Tag` إصدار (`v*.*.*`).
+- **`test/core/responsive_test.dart`** *(جديد)*: اختبارات شاملة لحدود نقاط التوقف (`599 / 600 / 1023 / 1024`)، ودوال `Responsive` المعتمدة على `MediaQuery`، وعمل `ResponsiveLayout` وحالات التراجع عند غياب `tablet` أو `desktop`.
+- **`README.md`** *(تعديل)*: تحديث فهرس الخطوات وإضافة توثيق الخطوة `05` ودليل بدء المشاريع الجديدة للفرق.
+
+### السبب المعماري
+- **التدرّج التعليمي في `CI/CD`:** إدخال بناء الـ `APK` والنشر التلقائي منذ اليوم الأول يُربك المبتدئين؛ بينما التدرّج من فحص التنسيق والتحليل (`Level 1`) → الاختبارات (`Level 2`) → الـ `Artifacts` (`Level 3`) → النشر الكامل (`Level 4`) يعلّم الفريق مهارات `DevOps` بواقعية مع نمو تعقيد المشاريع.
+- **حماية الفرع الرئيسي (`Branch Protection`):** عندما يرتبط `.github/workflows/ci.yml` بقواعد حماية الفرعين `main` و `develop`، يمنع `GitHub` تلقائياً دمج أي `Pull Request` غير منسق أو يحتوي على أخطاء تحليل، مما يرفع جودة مراجعة الفريق.
+- **اختبار القيم الحدّية (`Boundary Value Testing`):** تغطية الحواف الدقيقة (`599.9` مقابل `600` و `1023.9` مقابل `1024`) تمنع أخطاء تداخل الواجهات (`Off-by-one bugs`) على الأجهزة اللوحية.
+
+### أمر التحقق وقائمة فحص المراجع (Verification & Reviewer Checklist)
+```bash
+dart format --output=none --set-exit-if-changed .
+flutter analyze
+flutter test
+```
+- **فحص المراجع (`Code Reviewer`):**
+  - التأكد من تطابق `.github/workflows/ci.yml` حرفياً مع `docs/workflows/level1_lint.yml`.
+  - مراجعة وجود الملفات الأربعة كاملة داخل `docs/workflows/`.
+  - التأكد من نجاح جميع الاختبارات في `test/widget_test.dart` و `test/core/responsive_test.dart` دون أخطاء.
+
+---
+
+## كيف يبدأ فريق جديد مشروعه من هذا القالب؟ (Team Quick-Start Checklist)
+
+1. على صفحة المستودع في `GitHub`، يضغط قائد الفريق (`Tech Lead`) على زر **`Use this template`** → **`Create a new repository`**.
+2. ينشئ القائد فرع التطوير `develop` ويفعّل **`Branch Protection Rules`** على `main` و `develop` لإلزام نجاح `CI` ومراجعة زميل واحد على الأقل قبل الدمج.
+3. ينسخ كل عضو في الفريق المستودع محلياً ويشغّل:
+   ```bash
+   flutter pub get
+   flutter analyze
+   flutter test
+   ```
+4. يوزّع الفريق الميزات كمهام مستقلة (`GitHub Issues`) بحيث يعمل كل مطور داخل مجلده المعزول `lib/features/<feature_name>/` على فرع خاص (`feat/<feature-name>`).
+5. عند كل خطوة منطقية، يلتزم المطور ببوابة الجودة المحلية، ويحدّث `README.md`، ويرفع `Commit` بصيغة `<type>(step-XX): <short description>`، ثم يفتح `Pull Request` باستخدام القالب الجاهز ويربطه برقم الـ `Issue` عبر `Closes #`.
