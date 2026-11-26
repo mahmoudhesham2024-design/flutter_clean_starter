@@ -63,6 +63,7 @@ lib/
 ## سجل خطوات البناء المتزامن مع `Git` (Build Log)
 
 - [الخطوة 01: إعداد قواعد المشروع والحزم الأساسية وقوالب التعاون على GitHub](#الخطوة-01-إعداد-قواعد-المشروع-والحزم-الأساسية-وقوالب-التعاون-على-github)
+- [الخطوة 02: بناء طبقة معالجة الأخطاء وقاعدة حالات الاستخدام](#الخطوة-02-بناء-طبقة-معالجة-الأخطاء-وقاعدة-حالات-الاستخدام)
 
 ---
 
@@ -101,3 +102,42 @@ flutter test
   - التأكد من نجاح `flutter pub get` ووجود جميع الحزم السبع في `pubspec.yaml`.
   - مراجعة وضوح القواعد الست داخل `GEMINI.md` وعدم تعارضها.
   - التأكد من ظهور قالب الـ `PR` في المسار الصحيح `.github/PULL_REQUEST_TEMPLATE.md`.
+
+---
+
+## الخطوة 02: بناء طبقة معالجة الأخطاء وقاعدة حالات الاستخدام
+
+### بطاقة المهمة الجماعية (Team Task Card)
+- **الدور المسؤول:** `Core / Domain Engineer`
+- **الفرع المقترح (محاكاة الفريق):** `feat/step-02-core-errors-usecase`
+- **ربط التذكرة (محاكاة الفريق):** `Issue #2` → `PR #2 (Closes #2)`
+- **رسالة الـ Commit المطابقة:** `feat(step-02): setup core error handling and base usecase`
+- **نقطة التسليم للفريق (Team Handoff):** بعد دمج هذه الخطوة، يعتمد **مهندس البيانات (`Data Engineer`)** على `Exceptions` داخل الـ `DataSources` ويحوّلها داخل الـ `Repositories` إلى `Failures`، بينما يبني **مطورو الميزات (`Feature Developers`)** جميع حالات الاستخدام عبر الوراثة من `UseCase` و `StreamUseCase` بلغة متّفق عليها وموحدة.
+
+### الهدف
+تأسيس «لغة التعامل مع الأخطاء والعقود البرمجية» في `lib/core/` لتوحيد شكل الاستجابات والأخطاء بين جميع طبقات `Clean Architecture` وجميع الميزات المستقبلية:
+1. تعريف استثناءات طبقة البيانات (`Exceptions`) للتعامل مع أخطاء الخادم والتخزين المحلي والتدفقات الفورية (`Real-time`).
+2. تعريف أخطاء طبقة النطاق (`Failures`) المعتمدة على `Equatable` لسهولة مقارنتها داخل حالات `BLoC` والاختبارات.
+3. بناء العقود المجردة لحالات الاستخدام (`UseCase` و `StreamUseCase` و `NoParams`) باستخدام البرمجة الوظيفية `Either<Failure, T>` من حزمة `dartz`.
+
+### الملفات المُنشأة / المُعدّلة
+- **`lib/core/error/exceptions.dart`** *(جديد)*: يحتوي على `ServerException` (مع `statusCode` اختياري)، و `CacheException`، و `RealtimeException` التي تُطلق داخل طبقة `data/datasources/`.
+- **`lib/core/error/failures.dart`** *(جديد)*: يحتوي على الصنف المجرد `Failure extends Equatable` والأصناف المشتقة `ServerFailure` و `CacheFailure` و `NetworkFailure` التي تُعاد لطبقتَي `domain/` و `presentation/`.
+- **`lib/core/usecases/usecase.dart`** *(جديد)*: ملف Dart نقي 100% يحتوي على `UseCase<T, Params>` للعمليات غير المتزامنة (`Future`)، و `StreamUseCase<T, Params>` للتدفقات الحية (`Stream`)، و `NoParams` للحالات التي لا تحتاج معاملات.
+- **`README.md`** *(تعديل)*: تحديث فهرس الخطوات وإضافة توثيق الخطوة `02`.
+
+### السبب المعماري
+- **الفصل بين `Exception` و `Failure`:** في `Clean Architecture` لا يجوز أن تتسرّب استثناءات تقنية (مثل أخطاء `Dio` أو `SQLite` أو `Firebase`) مباشرة إلى واجهة المستخدم أو `BLoC`. لذلك تُطلق الـ `DataSources` استثناءات (`Exceptions`)، وتقوم الـ `Repositories` بالتقاطها وتحويلها إلى `Failures` نظيفة مفهومة للـ `Domain`.
+- **استخدام `Either<Failure, T>`:** يُجبر المطور داخل الـ `BLoC` على معالجة حالتي الفشل (`Left`) والنجاح (`Right`) بشكل صريح عبر `.fold(...)`، مما يمنع الأخطاء الصامتة (`Uncaught Exceptions`) ويقلّل الأعطال المفاجئة عند دمج عمل عدة مطورين.
+- **تضمين `StreamUseCase` منذ البداية:** يُجهّز القالب مبكراً للمشاريع المتقدمة التي تعتمد على البيانات الفورية (مثل `Firebase Realtime / Firestore` أو `WebSockets`) دون الحاجة لتعديل البنية الأساسية لاحقاً.
+
+### أمر التحقق وقائمة فحص المراجع (Verification & Reviewer Checklist)
+```bash
+dart format --output=none --set-exit-if-changed .
+flutter analyze
+flutter test
+```
+- **فحص المراجع (`Code Reviewer`):**
+  - التأكد من خلو `lib/core/error/` و `lib/core/usecases/usecase.dart` تماماً من أي `import` لـ `package:flutter/` أو `package:dio/`.
+  - التأكد من أن `Failure` و `NoParams` يرثان من `Equatable` ويُعرّفان `props` بدقة.
+  - التأكد من أن `ServerFailure` يتضمن `statusCode` داخل `props` لضمان دقة المقارنة في اختبارات `bloc_test`.
