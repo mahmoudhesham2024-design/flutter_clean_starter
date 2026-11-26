@@ -39,6 +39,7 @@ dependencies:
   dartz: ^0.10.1
   get_it: ^9.3.0
   dio: ^5.11.1
+  material_ui: ^1.11.1
 
 dev_dependencies:
   flutter_test:
