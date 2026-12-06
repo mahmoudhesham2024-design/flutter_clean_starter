@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../features/dashboard/data/datasources/exchange_rate_remote_datasource.dart';
@@ -78,7 +79,24 @@ Future<void> init({String baseUrl = ''}) async {
   // Core
   // ===========================================================================
   if (!sl.isRegistered<DioClient>()) {
-    sl.registerLazySingleton<DioClient>(() => DioClient(baseUrl: baseUrl));
+    sl.registerLazySingleton<DioClient>(() {
+      final client = DioClient(baseUrl: baseUrl);
+      // Remove Content-Type and Accept on GET requests so Flutter Web avoids
+      // unnecessary CORS preflight checks on public JSON endpoints.
+      client.dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            if (options.method.toUpperCase() == 'GET') {
+              options.headers.remove(Headers.contentTypeHeader);
+              options.headers.remove(Headers.acceptHeader);
+              options.contentType = null;
+            }
+            handler.next(options);
+          },
+        ),
+      );
+      return client;
+    });
   }
 
   // ===========================================================================

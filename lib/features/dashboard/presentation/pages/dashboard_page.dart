@@ -16,75 +16,81 @@ class DashboardPage extends StatelessWidget {
 
   Future<void> _onRefresh(BuildContext context) async {
     final bloc = context.read<DashboardBloc>();
-    final nextDone = bloc.stream.firstWhere((state) => !state.isAnyLoading);
+    final nextDone = bloc.stream.firstWhere(
+      (state) => !state.isAnyLoading,
+      orElse: () => bloc.state,
+    );
     bloc.add(const DashboardLoadAllRequested());
     await nextDone;
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('لوحة المتابعة اليومية'),
-        actions: [
-          IconButton(
-            tooltip: 'تحديث الكل',
-            onPressed: () {
-              context.read<DashboardBloc>().add(
-                const DashboardLoadAllRequested(),
-              );
-            },
-            icon: const Icon(Icons.refresh),
-          ),
-        ],
-      ),
-      body: BlocBuilder<DashboardBloc, DashboardState>(
-        builder: (context, state) {
-          final cards = <Widget>[
-            GoldPriceCard(
-              state: state.gold,
-              onRetry: () {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('لوحة المتابعة اليومية'),
+          actions: [
+            IconButton(
+              tooltip: 'تحديث الكل',
+              onPressed: () {
                 context.read<DashboardBloc>().add(
-                  const DashboardGoldRequested(),
+                  const DashboardLoadAllRequested(),
                 );
               },
+              icon: const Icon(Icons.refresh),
             ),
-            ExchangeRateCard(
-              state: state.exchangeRate,
-              onRetry: () {
-                context.read<DashboardBloc>().add(
-                  const DashboardExchangeRateRequested(),
-                );
-              },
-            ),
-            WeatherCard(
-              state: state.weather,
-              onRetry: () {
-                context.read<DashboardBloc>().add(
-                  const DashboardWeatherRequested(),
-                );
-              },
-            ),
-          ];
+          ],
+        ),
+        body: BlocBuilder<DashboardBloc, DashboardState>(
+          builder: (context, state) {
+            final cards = <Widget>[
+              GoldPriceCard(
+                state: state.gold,
+                onRetry: () {
+                  context.read<DashboardBloc>().add(
+                    const DashboardGoldRequested(),
+                  );
+                },
+              ),
+              ExchangeRateCard(
+                state: state.exchangeRate,
+                onRetry: () {
+                  context.read<DashboardBloc>().add(
+                    const DashboardExchangeRateRequested(),
+                  );
+                },
+              ),
+              WeatherCard(
+                state: state.weather,
+                onRetry: () {
+                  context.read<DashboardBloc>().add(
+                    const DashboardWeatherRequested(),
+                  );
+                },
+              ),
+            ];
 
-          return RefreshIndicator(
-            onRefresh: () => _onRefresh(context),
-            child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(20),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1200),
-                  child: ResponsiveLayout(
-                    mobile: (_) => _DashboardGrid(columns: 1, cards: cards),
-                    tablet: (_) => _DashboardGrid(columns: 2, cards: cards),
-                    desktop: (_) => _DashboardGrid(columns: 3, cards: cards),
+            return RefreshIndicator(
+              onRefresh: () => _onRefresh(context),
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(20),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1200),
+                    child: ResponsiveLayout(
+                      mobile: (_) => _DashboardGrid(columns: 1, cards: cards),
+                      tablet: (_) => _DashboardGrid(columns: 2, cards: cards),
+                      desktop: (_) => _DashboardGrid(columns: 3, cards: cards),
+                    ),
                   ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
