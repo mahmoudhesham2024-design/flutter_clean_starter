@@ -1,5 +1,14 @@
 import 'package:get_it/get_it.dart';
 
+import '../../features/dashboard/data/datasources/exchange_rate_remote_datasource.dart';
+import '../../features/dashboard/data/datasources/gold_remote_datasource.dart';
+import '../../features/dashboard/data/datasources/weather_remote_datasource.dart';
+import '../../features/dashboard/data/repositories/dashboard_repository_impl.dart';
+import '../../features/dashboard/domain/repositories/dashboard_repository.dart';
+import '../../features/dashboard/domain/usecases/get_cairo_weather_usecase.dart';
+import '../../features/dashboard/domain/usecases/get_exchange_rate_usecase.dart';
+import '../../features/dashboard/domain/usecases/get_gold_price_usecase.dart';
+import '../../features/dashboard/presentation/bloc/dashboard_bloc.dart';
 import '../network/dio_client.dart';
 
 /// Global Service Locator instance shared across the application.
@@ -12,25 +21,58 @@ Future<void> init({String baseUrl = ''}) async {
   // ===========================================================================
   // Features
   // ===========================================================================
-  // Register each feature module below in isolated blocks to minimize merge
-  // conflicts across teammates. Follow this strict lifecycle convention:
-  //
-  //   // Feature: <FeatureName>
-  //   // BLoC / Cubit -> registerFactory (fresh instance per screen lifecycle)
-  //   // sl.registerFactory(() => SampleBloc(getSampleUseCase: sl()));
-  //   //
-  //   // UseCases -> registerLazySingleton
-  //   // sl.registerLazySingleton(() => GetSampleUseCase(sl()));
-  //   //
-  //   // Repository -> registerLazySingleton (bind abstract contract to impl)
-  //   // sl.registerLazySingleton<SampleRepository>(
-  //   //   () => SampleRepositoryImpl(remoteDataSource: sl()),
-  //   // );
-  //   //
-  //   // DataSources -> registerLazySingleton
-  //   // sl.registerLazySingleton<SampleRemoteDataSource>(
-  //   //   () => SampleRemoteDataSourceImpl(dioClient: sl()),
-  //   // );
+  // Feature: Dashboard
+  if (!sl.isRegistered<DashboardBloc>()) {
+    sl.registerFactory<DashboardBloc>(
+      () => DashboardBloc(
+        getGoldPriceUseCase: sl(),
+        getExchangeRateUseCase: sl(),
+        getCairoWeatherUseCase: sl(),
+      ),
+    );
+  }
+
+  if (!sl.isRegistered<GetGoldPriceUseCase>()) {
+    sl.registerLazySingleton<GetGoldPriceUseCase>(
+      () => GetGoldPriceUseCase(sl()),
+    );
+  }
+  if (!sl.isRegistered<GetExchangeRateUseCase>()) {
+    sl.registerLazySingleton<GetExchangeRateUseCase>(
+      () => GetExchangeRateUseCase(sl()),
+    );
+  }
+  if (!sl.isRegistered<GetCairoWeatherUseCase>()) {
+    sl.registerLazySingleton<GetCairoWeatherUseCase>(
+      () => GetCairoWeatherUseCase(sl()),
+    );
+  }
+
+  if (!sl.isRegistered<DashboardRepository>()) {
+    sl.registerLazySingleton<DashboardRepository>(
+      () => DashboardRepositoryImpl(
+        goldRemoteDataSource: sl(),
+        exchangeRateRemoteDataSource: sl(),
+        weatherRemoteDataSource: sl(),
+      ),
+    );
+  }
+
+  if (!sl.isRegistered<GoldRemoteDataSource>()) {
+    sl.registerLazySingleton<GoldRemoteDataSource>(
+      () => GoldRemoteDataSourceImpl(dioClient: sl()),
+    );
+  }
+  if (!sl.isRegistered<ExchangeRateRemoteDataSource>()) {
+    sl.registerLazySingleton<ExchangeRateRemoteDataSource>(
+      () => ExchangeRateRemoteDataSourceImpl(dioClient: sl()),
+    );
+  }
+  if (!sl.isRegistered<WeatherRemoteDataSource>()) {
+    sl.registerLazySingleton<WeatherRemoteDataSource>(
+      () => WeatherRemoteDataSourceImpl(dioClient: sl()),
+    );
+  }
 
   // ===========================================================================
   // Core

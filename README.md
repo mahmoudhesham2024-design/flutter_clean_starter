@@ -291,6 +291,7 @@ flutter test
 - **ربط التذكرة (محاكاة الفريق):** `Issue #6` → `PR #6 (Closes #6)`
 - **رسالة الـ Commit المطابقة (Domain):** `feat(step-05): add dashboard domain entities, repository contract and usecases`
 - **رسالة الـ Commit المطابقة (Data):** `feat(step-05): add dashboard data layer with gold, fx and weather datasources`
+- **رسالة الـ Commit المطابقة (Presentation & DI):** `feat(step-05): add dashboard blocs and responsive page with all four UI states`
 - **نقطة التسليم للفريق (Team Handoff):** بعد بناء طبقة `domain/` النقية (Entities + Repository Contract + UseCases)، تصبح العقود البرمجية وحسابات العمل جاهزة لطبقتَي `data/` و `presentation/` دون أي اعتماد على `Flutter` أو `Dio`.
 
 ### الهدف
@@ -313,11 +314,23 @@ flutter test
 - **`lib/features/dashboard/data/datasources/exchange_rate_remote_datasource.dart`** *(جديد)*: مصدر البيانات البعيد لسعر صرف الدولار مقابل الجنيه عبر `DioClient`.
 - **`lib/features/dashboard/data/datasources/weather_remote_datasource.dart`** *(جديد)*: مصدر البيانات البعيد لطقس القاهرة عبر `DioClient`.
 - **`lib/features/dashboard/data/repositories/dashboard_repository_impl.dart`** *(جديد)*: تنفيذ `DashboardRepository` والتقاط استثناءات `DioException` و `ServerException` وتحويلها إلى `NetworkFailure` و `ServerFailure` داخل `Either<Failure, T>`.
-- **`README.md`** *(تعديل)*: تحديث قسم الخطوة 05 بتوثيق طبقة `data/`.
+- **`lib/features/dashboard/presentation/bloc/dashboard_event.dart`** *(جديد)*: أحداث `DashboardBloc` (تحميل الكل، أو إعادة تحميل/محاولة كل بطاقة بشكل مستقل).
+- **`lib/features/dashboard/presentation/bloc/dashboard_state.dart`** *(جديد)*: الحالة `DashboardState` التي تضم ثلاث حالات فرعية مستقلة `CardLoadState<T>` (`initial`, `loading`, `loaded`, `empty`, `error`).
+- **`lib/features/dashboard/presentation/bloc/dashboard_bloc.dart`** *(جديد)*: إدارة حالات البطاقات الثلاث عبر استدعاء `UseCases` فقط دون أي اتصال مباشر بـ `Dio` أو `DataSources`.
+- **`lib/features/dashboard/presentation/widgets/dashboard_shimmer.dart`** *(جديد)*: مكون `Shimmer` متحرك مبني بـ `Material 3` بدون حزم خارجية.
+- **`lib/features/dashboard/presentation/widgets/dashboard_card_shell.dart`** *(جديد)*: غلاف موحّد يعالج صراحةً جميع حالات الواجهة الأربعة (`Shimmer Loading`, `Error + Retry`, `Empty`, `Content`).
+- **`lib/features/dashboard/presentation/widgets/gold_price_card.dart`** *(جديد)*: بطاقة أسعار الذهب في مصر (عيار 24 وعيار 21 بالجنيه المصري).
+- **`lib/features/dashboard/presentation/widgets/exchange_rate_card.dart`** *(جديد)*: بطاقة سعر صرف الدولار مقابل الجنيه (`USD -> EGP`).
+- **`lib/features/dashboard/presentation/widgets/weather_card.dart`** *(جديد)*: بطاقة طقس القاهرة الحالية مع الوصف العربي والأيقونة المطابقة.
+- **`lib/features/dashboard/presentation/pages/dashboard_page.dart`** *(جديد)*: صفحة لوحة المتابعة المتجاوبة بـ `ResponsiveLayout` (عمود واحد على الجوال، عمودان على التابلت، 3 أعمدة على سطح المكتب) مع `RefreshIndicator` (Pull-to-refresh).
+- **`lib/core/di/injection_container.dart`** *(تعديل)*: تسجيل الـ `DataSources` و `DashboardRepository` و `UseCases` كـ `LazySingleton`، وتسجيل `DashboardBloc` كـ `Factory`.
+- **`lib/main.dart`** *(تعديل)*: ربط `DashboardPage` كشاشة رئيسية داخل `StarterApp` عبر `BlocProvider<DashboardBloc>`.
+- **`README.md`** *(تعديل)*: تحديث قسم الخطوة 05 بتوثيق طبقة `presentation/` وحقن الاعتماديات ومبررات اختيار `DashboardBloc`.
 
 ### السبب المعماري
 - **عزل طبقة `domain/` بنسبة 100% (`Pure Dart`):** خلوّ جميع ملفات `domain/` من أي `import` لـ `flutter` أو `dio` أو `get_it` يضمن بقاء منطق العمل قابلاً للاختبار السريع وإعادة الاستخدام، بما في ذلك استخدام التعداد النقي `WeatherConditionType` بدلاً من `IconData` ليبقى ربط الأيقونات داخل طبقة `presentation/` فقط.
 - **حسابات العمل داخل `UseCases`:** تنفيذ معادلات تحويل أونصة الذهب إلى جرام عيار 24 و21 وتحويل أكواد `WMO` داخل `UseCases` يمنع تسرب منطق العمل إلى الـ `Widgets`.
+- **اختيار `DashboardBloc` واحد بثلاث حالات فرعية مستقلة (`CardLoadState<T>`):** بدلاً من إنشاء ثلاثة `BLoCs` منفصلة تحتاج تنسيقاً معقداً عند `Pull-to-refresh`، يجمع `DashboardBloc` تنسيق التحديث الشامل في حدث واحد (`DashboardLoadAllRequested`) بينما يحتفظ لكل بطاقة بحالتها المستقلة (`gold`, `exchangeRate`, `weather`) وحدث إعادة المحاولة الخاص بها؛ وبذلك لا يؤثر فشل خدمة الطقس مثلاً على عرض بطاقتَي الذهب وسعر الصرف.
 
 ### أمر التحقق
 ```bash
