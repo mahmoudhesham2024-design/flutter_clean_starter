@@ -292,6 +292,7 @@ flutter test
 - **رسالة الـ Commit المطابقة (Domain):** `feat(step-05): add dashboard domain entities, repository contract and usecases`
 - **رسالة الـ Commit المطابقة (Data):** `feat(step-05): add dashboard data layer with gold, fx and weather datasources`
 - **رسالة الـ Commit المطابقة (Presentation & DI):** `feat(step-05): add dashboard blocs and responsive page with all four UI states`
+- **رسالة الـ Commit المطابقة (Tests):** `test(step-05): add bloc tests for the dashboard usecases`
 - **نقطة التسليم للفريق (Team Handoff):** بعد بناء طبقة `domain/` النقية (Entities + Repository Contract + UseCases)، تصبح العقود البرمجية وحسابات العمل جاهزة لطبقتَي `data/` و `presentation/` دون أي اعتماد على `Flutter` أو `Dio`.
 
 ### الهدف
@@ -325,7 +326,10 @@ flutter test
 - **`lib/features/dashboard/presentation/pages/dashboard_page.dart`** *(جديد)*: صفحة لوحة المتابعة المتجاوبة بـ `ResponsiveLayout` (عمود واحد على الجوال، عمودان على التابلت، 3 أعمدة على سطح المكتب) مع `RefreshIndicator` (Pull-to-refresh).
 - **`lib/core/di/injection_container.dart`** *(تعديل)*: تسجيل الـ `DataSources` و `DashboardRepository` و `UseCases` كـ `LazySingleton`، وتسجيل `DashboardBloc` كـ `Factory`.
 - **`lib/main.dart`** *(تعديل)*: ربط `DashboardPage` كشاشة رئيسية داخل `StarterApp` عبر `BlocProvider<DashboardBloc>`.
-- **`README.md`** *(تعديل)*: تحديث قسم الخطوة 05 بتوثيق طبقة `presentation/` وحقن الاعتماديات ومبررات اختيار `DashboardBloc`.
+- **`test/features/dashboard/presentation/bloc/dashboard_bloc_test.dart`** *(جديد)*: اختبارات شاملة لـ `DashboardBloc` باستخدام `bloc_test` و `mocktail` تغطي مسارات النجاح (`loaded`) والحالة الفارغة (`empty`) والفشل (`error`) لكل من حالات الاستخدام الثلاث، بالإضافة لاختبار عزل الفشل الجزئي عند تحميل جميع البطاقات معاً.
+- **`test/features/dashboard/domain/usecases/dashboard_usecases_test.dart`** *(جديد)*: اختبارات وحدات لحسابات `GetGoldPriceUseCase` (عيار 24 و21) وتحويل أكواد `WMO` داخل `GetCairoWeatherUseCase`.
+- **`test/widget_test.dart`** *(تعديل)*: تحديث اختبار التطبيق الرئيسي للتحقق من عرض `DashboardPage` والبطاقات الثلاث عبر `MockDashboardRepository` دون طلبات شبكة حقيقية.
+- **`README.md`** *(تعديل)*: تحديث قسم الخطوة 05 بتوثيق اختبارات `BLoC` والوحدات.
 
 ### السبب المعماري
 - **عزل طبقة `domain/` بنسبة 100% (`Pure Dart`):** خلوّ جميع ملفات `domain/` من أي `import` لـ `flutter` أو `dio` أو `get_it` يضمن بقاء منطق العمل قابلاً للاختبار السريع وإعادة الاستخدام، بما في ذلك استخدام التعداد النقي `WeatherConditionType` بدلاً من `IconData` ليبقى ربط الأيقونات داخل طبقة `presentation/` فقط.
