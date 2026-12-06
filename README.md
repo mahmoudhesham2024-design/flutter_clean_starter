@@ -67,7 +67,7 @@ lib/
 - [الخطوة 03: تهيئة عميل الشبكة وحاوية حقن الاعتماديات](#الخطوة-03-تهيئة-عميل-الشبكة-وحاوية-حقن-الاعتماديات)
 - [الخطوة 04: إعداد ثيم Material 3 وأداة التجاوب مع الشاشات ونقطة البداية](#الخطوة-04-إعداد-ثيم-material-3-وأداة-التجاوب-مع-الشاشات-ونقطة-البداية)
 - [الخطوة 05: إعداد مسارات التكامل المستمر التدريجية واختبارات التجاوب](#الخطوة-05-إعداد-مسارات-التكامل-المستمر-التدريجية-واختبارات-التجاوب)
-- [الخطوة 05: بناء ميزة لوحة المتابعة الحية (Dashboard Feature)](#الخطوة-05-بناء-ميزة-لوحة-المتابعة-الحية-dashboard-feature)
+- [الخطوة 06: بناء ميزة لوحة المتابعة الحية (Dashboard Feature)](#الخطوة-06-بناء-ميزة-لوحة-المتابعة-الحية-dashboard-feature)
 
 ---
 
@@ -283,17 +283,18 @@ flutter test
 
 ---
 
-## الخطوة 05: بناء ميزة لوحة المتابعة الحية (Dashboard Feature)
+## الخطوة 06: بناء ميزة لوحة المتابعة الحية (Dashboard Feature)
 
 ### بطاقة المهمة الجماعية (Team Task Card)
 - **الدور المسؤول:** `Feature Developer (Full Vertical Slice)`
-- **الفرع المقترح (محاكاة الفريق):** `feat/step-05-dashboard`
+- **الفرع المقترح (محاكاة الفريق):** `feat/step-06-dashboard`
 - **ربط التذكرة (محاكاة الفريق):** `Issue #6` → `PR #6 (Closes #6)`
-- **رسالة الـ Commit المطابقة (Domain):** `feat(step-05): add dashboard domain entities, repository contract and usecases`
-- **رسالة الـ Commit المطابقة (Data):** `feat(step-05): add dashboard data layer with gold, fx and weather datasources`
-- **رسالة الـ Commit المطابقة (Presentation & DI):** `feat(step-05): add dashboard blocs and responsive page with all four UI states`
-- **رسالة الـ Commit المطابقة (Tests):** `test(step-05): add bloc tests for the dashboard usecases`
-- **رسالة الـ Commit المطابقة (Docs):** `docs(step-05): document step 05 in README`
+- **رسالة الـ Commit المطابقة (Domain):** `feat(step-06): add dashboard domain entities, repository contract and usecases`
+- **رسالة الـ Commit المطابقة (Data):** `feat(step-06): add dashboard data layer with gold, fx and weather datasources`
+- **رسالة الـ Commit المطابقة (Presentation & DI):** `feat(step-06): add dashboard blocs and responsive page with all four UI states`
+- **رسالة الـ Commit المطابقة (Tests):** `test(step-06): add bloc tests for the dashboard usecases`
+- **رسالة الـ Commit المطابقة (Docs):** `docs(step-06): document step 06 in README`
+- **رسالة الـ Commit المطابقة (Renumbering):** `docs(step-06): renumber the dashboard feature step`
 - **نقطة التسليم للفريق (Team Handoff):** بعد بناء طبقة `domain/` النقية (Entities + Repository Contract + UseCases)، تصبح العقود البرمجية وحسابات العمل جاهزة لطبقتَي `data/` و `presentation/` دون أي اعتماد على `Flutter` أو `Dio`.
 
 ### الهدف
@@ -330,7 +331,7 @@ flutter test
 - **`test/features/dashboard/presentation/bloc/dashboard_bloc_test.dart`** *(جديد)*: اختبارات شاملة لـ `DashboardBloc` باستخدام `bloc_test` و `mocktail` تغطي مسارات النجاح (`loaded`) والحالة الفارغة (`empty`) والفشل (`error`) لكل من حالات الاستخدام الثلاث، بالإضافة لاختبار عزل الفشل الجزئي عند تحميل جميع البطاقات معاً.
 - **`test/features/dashboard/domain/usecases/dashboard_usecases_test.dart`** *(جديد)*: اختبارات وحدات لحسابات `GetGoldPriceUseCase` (عيار 24 و21) وتحويل أكواد `WMO` داخل `GetCairoWeatherUseCase`.
 - **`test/widget_test.dart`** *(تعديل)*: تحديث اختبار التطبيق الرئيسي للتحقق من عرض `DashboardPage` والبطاقات الثلاث عبر `MockDashboardRepository` دون طلبات شبكة حقيقية.
-- **`README.md`** *(تعديل)*: تحديث قسم الخطوة 05 بتوثيق اختبارات `BLoC` والوحدات.
+- **`README.md`** *(تعديل)*: تحديث قسم الخطوة 06 بتوثيق اختبارات `BLoC` والوحدات.
 
 ### السبب المعماري
 - **عزل طبقة `domain/` بنسبة 100% (`Pure Dart`):** خلوّ جميع ملفات `domain/` من أي `import` لـ `flutter` أو `dio` أو `get_it` يضمن بقاء منطق العمل قابلاً للاختبار السريع وإعادة الاستخدام، بما في ذلك استخدام التعداد النقي `WeatherConditionType` بدلاً من `IconData` ليبقى ربط الأيقونات داخل طبقة `presentation/` فقط.

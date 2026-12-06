@@ -16,12 +16,10 @@ import '../datasources/weather_remote_datasource.dart';
 /// [Failure] objects.
 class DashboardRepositoryImpl implements DashboardRepository {
   const DashboardRepositoryImpl({
-    required GoldRemoteDataSource goldRemoteDataSource,
-    required ExchangeRateRemoteDataSource exchangeRateRemoteDataSource,
-    required WeatherRemoteDataSource weatherRemoteDataSource,
-  }) : _goldRemoteDataSource = goldRemoteDataSource,
-       _exchangeRateRemoteDataSource = exchangeRateRemoteDataSource,
-       _weatherRemoteDataSource = weatherRemoteDataSource;
+    required this._goldRemoteDataSource,
+    required this._exchangeRateRemoteDataSource,
+    required this._weatherRemoteDataSource,
+  });
 
   final GoldRemoteDataSource _goldRemoteDataSource;
   final ExchangeRateRemoteDataSource _exchangeRateRemoteDataSource;
@@ -51,7 +49,9 @@ class DashboardRepositoryImpl implements DashboardRepository {
     } on DioException catch (e) {
       if (_isNetworkError(e.type)) {
         return const Left(
-          NetworkFailure('تعذر الاتصال بالإنترنت. تحقق من الشبكة وحاول مجدداً.'),
+          NetworkFailure(
+            'تعذر الاتصال بالإنترنت. تحقق من الشبكة وحاول مجدداً.',
+          ),
         );
       }
       return Left(
@@ -61,7 +61,9 @@ class DashboardRepositoryImpl implements DashboardRepository {
         ),
       );
     } on FormatException {
-      return const Left(ServerFailure('تعذر قراءة بيانات الاستجابة من الخادم.'));
+      return const Left(
+        ServerFailure('تعذر قراءة بيانات الاستجابة من الخادم.'),
+      );
     } catch (_) {
       return const Left(
         ServerFailure('حدث خطأ غير متوقع. يرجى المحاولة لاحقاً.'),

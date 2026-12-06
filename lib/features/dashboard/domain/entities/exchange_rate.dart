@@ -2,10 +2,7 @@ import 'package:equatable/equatable.dart';
 
 /// USD to EGP foreign exchange rate entity.
 class ExchangeRate extends Equatable {
-  const ExchangeRate({
-    required this.usdToEgp,
-    required this.lastUpdatedUtc,
-  });
+  const ExchangeRate({required this.usdToEgp, required this.lastUpdatedUtc});
 
   final double usdToEgp;
   final String lastUpdatedUtc;

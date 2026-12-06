@@ -8,8 +8,7 @@ abstract class ExchangeRateRemoteDataSource {
 }
 
 class ExchangeRateRemoteDataSourceImpl implements ExchangeRateRemoteDataSource {
-  const ExchangeRateRemoteDataSourceImpl({required DioClient dioClient})
-    : _dioClient = dioClient;
+  const ExchangeRateRemoteDataSourceImpl({required this._dioClient});
 
   static const String _endpoint = 'https://open.er-api.com/v6/latest/USD';
 

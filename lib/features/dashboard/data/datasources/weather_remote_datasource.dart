@@ -8,15 +8,15 @@ abstract class WeatherRemoteDataSource {
 }
 
 class WeatherRemoteDataSourceImpl implements WeatherRemoteDataSource {
-  const WeatherRemoteDataSourceImpl({required DioClient dioClient})
-    : _dioClient = dioClient;
+  const WeatherRemoteDataSourceImpl({required this._dioClient});
 
   static const String _endpoint = 'https://api.open-meteo.com/v1/forecast';
 
   static const Map<String, dynamic> _cairoQueryParams = {
     'latitude': 30.0444,
     'longitude': 31.2357,
-    'current': 'temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m',
+    'current':
+        'temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m',
     'timezone': 'Africa/Cairo',
   };
 

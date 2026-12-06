@@ -8,8 +8,7 @@ abstract class GoldRemoteDataSource {
 }
 
 class GoldRemoteDataSourceImpl implements GoldRemoteDataSource {
-  const GoldRemoteDataSourceImpl({required DioClient dioClient})
-    : _dioClient = dioClient;
+  const GoldRemoteDataSourceImpl({required this._dioClient});
 
   static const String _endpoint = 'https://api.gold-api.com/price/XAU';
 

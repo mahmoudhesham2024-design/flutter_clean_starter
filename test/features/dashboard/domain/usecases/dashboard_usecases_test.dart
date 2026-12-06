@@ -49,9 +49,8 @@ void main() {
     });
 
     test('returns Failure when spot quote fails', () async {
-      when(() => mockRepository.getGoldSpotQuote()).thenAnswer(
-        (_) async => const Left(NetworkFailure('Offline')),
-      );
+      when(() => mockRepository.getGoldSpotQuote())
+          .thenAnswer((_) async => const Left(NetworkFailure('Offline')));
 
       final useCase = GetGoldPriceUseCase(mockRepository);
       final result = await useCase(const NoParams());
@@ -66,9 +65,8 @@ void main() {
         usdToEgp: 53.9218,
         lastUpdatedUtc: '2026-12-06',
       );
-      when(
-        () => mockRepository.getExchangeRate(),
-      ).thenAnswer((_) async => const Right(rate));
+      when(() => mockRepository.getExchangeRate())
+          .thenAnswer((_) async => const Right(rate));
 
       final useCase = GetExchangeRateUseCase(mockRepository);
       final result = await useCase(const NoParams());

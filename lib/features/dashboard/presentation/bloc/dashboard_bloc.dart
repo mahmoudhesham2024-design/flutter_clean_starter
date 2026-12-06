@@ -16,13 +16,10 @@ import 'dashboard_state.dart';
 /// and Cairo Weather) via domain use cases.
 class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   DashboardBloc({
-    required GetGoldPriceUseCase getGoldPriceUseCase,
-    required GetExchangeRateUseCase getExchangeRateUseCase,
-    required GetCairoWeatherUseCase getCairoWeatherUseCase,
-  }) : _getGoldPriceUseCase = getGoldPriceUseCase,
-       _getExchangeRateUseCase = getExchangeRateUseCase,
-       _getCairoWeatherUseCase = getCairoWeatherUseCase,
-       super(const DashboardState()) {
+    required this._getGoldPriceUseCase,
+    required this._getExchangeRateUseCase,
+    required this._getCairoWeatherUseCase,
+  }) : super(const DashboardState()) {
     on<DashboardLoadAllRequested>(_onLoadAllRequested);
     on<DashboardGoldRequested>(_onGoldRequested);
     on<DashboardExchangeRateRequested>(_onExchangeRateRequested);

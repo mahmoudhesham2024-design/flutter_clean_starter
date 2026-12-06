@@ -97,9 +97,8 @@ void main() {
       blocTest<DashboardBloc, DashboardState>(
         'emits [loading, loaded] when GetGoldPriceUseCase succeeds',
         build: () {
-          when(
-            () => mockGetGoldPriceUseCase(const NoParams()),
-          ).thenAnswer((_) async => const Right(sampleGold));
+          when(() => mockGetGoldPriceUseCase(const NoParams()))
+              .thenAnswer((_) async => const Right(sampleGold));
           return buildBloc();
         },
         act: (bloc) => bloc.add(const DashboardGoldRequested()),
@@ -115,9 +114,8 @@ void main() {
       blocTest<DashboardBloc, DashboardState>(
         'emits [loading, empty] when GetGoldPriceUseCase returns empty gold',
         build: () {
-          when(
-            () => mockGetGoldPriceUseCase(const NoParams()),
-          ).thenAnswer((_) async => const Right(emptyGold));
+          when(() => mockGetGoldPriceUseCase(const NoParams()))
+              .thenAnswer((_) async => const Right(emptyGold));
           return buildBloc();
         },
         act: (bloc) => bloc.add(const DashboardGoldRequested()),
@@ -149,9 +147,8 @@ void main() {
       blocTest<DashboardBloc, DashboardState>(
         'emits [loading, loaded] when GetExchangeRateUseCase succeeds',
         build: () {
-          when(
-            () => mockGetExchangeRateUseCase(const NoParams()),
-          ).thenAnswer((_) async => const Right(sampleRate));
+          when(() => mockGetExchangeRateUseCase(const NoParams()))
+              .thenAnswer((_) async => const Right(sampleRate));
           return buildBloc();
         },
         act: (bloc) => bloc.add(const DashboardExchangeRateRequested()),
@@ -167,9 +164,8 @@ void main() {
       blocTest<DashboardBloc, DashboardState>(
         'emits [loading, empty] when GetExchangeRateUseCase returns zero rate',
         build: () {
-          when(
-            () => mockGetExchangeRateUseCase(const NoParams()),
-          ).thenAnswer((_) async => const Right(emptyRate));
+          when(() => mockGetExchangeRateUseCase(const NoParams()))
+              .thenAnswer((_) async => const Right(emptyRate));
           return buildBloc();
         },
         act: (bloc) => bloc.add(const DashboardExchangeRateRequested()),
@@ -201,9 +197,8 @@ void main() {
       blocTest<DashboardBloc, DashboardState>(
         'emits [loading, loaded] when GetCairoWeatherUseCase succeeds',
         build: () {
-          when(
-            () => mockGetCairoWeatherUseCase(const NoParams()),
-          ).thenAnswer((_) async => const Right(sampleWeather));
+          when(() => mockGetCairoWeatherUseCase(const NoParams()))
+              .thenAnswer((_) async => const Right(sampleWeather));
           return buildBloc();
         },
         act: (bloc) => bloc.add(const DashboardWeatherRequested()),
@@ -219,9 +214,8 @@ void main() {
       blocTest<DashboardBloc, DashboardState>(
         'emits [loading, empty] when GetCairoWeatherUseCase returns empty data',
         build: () {
-          when(
-            () => mockGetCairoWeatherUseCase(const NoParams()),
-          ).thenAnswer((_) async => const Right(emptyWeather));
+          when(() => mockGetCairoWeatherUseCase(const NoParams()))
+              .thenAnswer((_) async => const Right(emptyWeather));
           return buildBloc();
         },
         act: (bloc) => bloc.add(const DashboardWeatherRequested()),
@@ -253,15 +247,12 @@ void main() {
       blocTest<DashboardBloc, DashboardState>(
         'loads all three cards and isolates partial failures',
         build: () {
-          when(
-            () => mockGetGoldPriceUseCase(const NoParams()),
-          ).thenAnswer((_) async => const Right(sampleGold));
-          when(
-            () => mockGetExchangeRateUseCase(const NoParams()),
-          ).thenAnswer((_) async => const Right(sampleRate));
-          when(() => mockGetCairoWeatherUseCase(const NoParams())).thenAnswer(
-            (_) async => const Left(NetworkFailure('Offline')),
-          );
+          when(() => mockGetGoldPriceUseCase(const NoParams()))
+              .thenAnswer((_) async => const Right(sampleGold));
+          when(() => mockGetExchangeRateUseCase(const NoParams()))
+              .thenAnswer((_) async => const Right(sampleRate));
+          when(() => mockGetCairoWeatherUseCase(const NoParams()))
+              .thenAnswer((_) async => const Left(NetworkFailure('Offline')));
           return buildBloc();
         },
         act: (bloc) => bloc.add(const DashboardLoadAllRequested()),

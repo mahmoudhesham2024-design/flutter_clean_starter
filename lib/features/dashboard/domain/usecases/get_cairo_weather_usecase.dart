@@ -45,18 +45,25 @@ class GetCairoWeatherUseCase implements UseCase<WeatherInfo, NoParams> {
       ),
       3 => (labelAr: 'غائم كلياً', conditionType: WeatherConditionType.cloudy),
       45 || 48 => (labelAr: 'ضباب', conditionType: WeatherConditionType.fog),
-      51 || 53 || 55 || 56 || 57 => (
-        labelAr: 'رذاذ خفيف',
-        conditionType: WeatherConditionType.drizzle,
-      ),
-      61 || 63 || 65 || 66 || 67 || 80 || 81 || 82 => (
-        labelAr: 'أمطار',
-        conditionType: WeatherConditionType.rain,
-      ),
-      71 || 73 || 75 || 77 || 85 || 86 => (
-        labelAr: 'ثلوج',
-        conditionType: WeatherConditionType.snow,
-      ),
+      51 ||
+      53 ||
+      55 ||
+      56 ||
+      57 => (labelAr: 'رذاذ خفيف', conditionType: WeatherConditionType.drizzle),
+      61 ||
+      63 ||
+      65 ||
+      66 ||
+      67 ||
+      80 ||
+      81 ||
+      82 => (labelAr: 'أمطار', conditionType: WeatherConditionType.rain),
+      71 ||
+      73 ||
+      75 ||
+      77 ||
+      85 ||
+      86 => (labelAr: 'ثلوج', conditionType: WeatherConditionType.snow),
       95 || 96 || 99 => (
         labelAr: 'عاصفة رعدية',
         conditionType: WeatherConditionType.thunderstorm,
