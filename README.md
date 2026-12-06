@@ -290,6 +290,7 @@ flutter test
 - **الفرع المقترح (محاكاة الفريق):** `feat/step-05-dashboard`
 - **ربط التذكرة (محاكاة الفريق):** `Issue #6` → `PR #6 (Closes #6)`
 - **رسالة الـ Commit المطابقة (Domain):** `feat(step-05): add dashboard domain entities, repository contract and usecases`
+- **رسالة الـ Commit المطابقة (Data):** `feat(step-05): add dashboard data layer with gold, fx and weather datasources`
 - **نقطة التسليم للفريق (Team Handoff):** بعد بناء طبقة `domain/` النقية (Entities + Repository Contract + UseCases)، تصبح العقود البرمجية وحسابات العمل جاهزة لطبقتَي `data/` و `presentation/` دون أي اعتماد على `Flutter` أو `Dio`.
 
 ### الهدف
@@ -305,7 +306,14 @@ flutter test
 - **`lib/features/dashboard/domain/usecases/get_gold_price_usecase.dart`** *(جديد)*: حالة استخدام تحسب `egpPerGram24k = (goldUsdPerOunce / 31.1035) * usdToEgp` و `egpPerGram21k = egpPerGram24k * 21 / 24`.
 - **`lib/features/dashboard/domain/usecases/get_exchange_rate_usecase.dart`** *(جديد)*: حالة استخدام لجلب سعر الصرف `USD -> EGP`.
 - **`lib/features/dashboard/domain/usecases/get_cairo_weather_usecase.dart`** *(جديد)*: حالة استخدام تحوّل `WMO weather_code` إلى وصف عربي وحالة دلالية (`WeatherConditionType`).
-- **`README.md`** *(تعديل)*: إضافة قسم الخطوة 05 وتوثيق طبقة `domain/`.
+- **`lib/features/dashboard/data/models/gold_spot_quote_model.dart`** *(جديد)*: تحليل استجابة `https://api.gold-api.com/price/XAU` وتحويلها إلى `GoldSpotQuote`.
+- **`lib/features/dashboard/data/models/exchange_rate_model.dart`** *(جديد)*: تحليل استجابة `https://open.er-api.com/v6/latest/USD` مع التحقق الصريح من `result == "success"` قبل قراءة `rates['EGP']`.
+- **`lib/features/dashboard/data/models/raw_weather_model.dart`** *(جديد)*: تحليل استجابة `Open-Meteo` لطقس القاهرة (`temperature_2m`, `relative_humidity_2m`, `weather_code`, `wind_speed_10m`).
+- **`lib/features/dashboard/data/datasources/gold_remote_datasource.dart`** *(جديد)*: مصدر البيانات البعيد لسعر أونصة الذهب عبر `DioClient`.
+- **`lib/features/dashboard/data/datasources/exchange_rate_remote_datasource.dart`** *(جديد)*: مصدر البيانات البعيد لسعر صرف الدولار مقابل الجنيه عبر `DioClient`.
+- **`lib/features/dashboard/data/datasources/weather_remote_datasource.dart`** *(جديد)*: مصدر البيانات البعيد لطقس القاهرة عبر `DioClient`.
+- **`lib/features/dashboard/data/repositories/dashboard_repository_impl.dart`** *(جديد)*: تنفيذ `DashboardRepository` والتقاط استثناءات `DioException` و `ServerException` وتحويلها إلى `NetworkFailure` و `ServerFailure` داخل `Either<Failure, T>`.
+- **`README.md`** *(تعديل)*: تحديث قسم الخطوة 05 بتوثيق طبقة `data/`.
 
 ### السبب المعماري
 - **عزل طبقة `domain/` بنسبة 100% (`Pure Dart`):** خلوّ جميع ملفات `domain/` من أي `import` لـ `flutter` أو `dio` أو `get_it` يضمن بقاء منطق العمل قابلاً للاختبار السريع وإعادة الاستخدام، بما في ذلك استخدام التعداد النقي `WeatherConditionType` بدلاً من `IconData` ليبقى ربط الأيقونات داخل طبقة `presentation/` فقط.
