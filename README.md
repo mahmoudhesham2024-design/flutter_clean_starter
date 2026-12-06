@@ -293,6 +293,7 @@ flutter test
 - **رسالة الـ Commit المطابقة (Data):** `feat(step-05): add dashboard data layer with gold, fx and weather datasources`
 - **رسالة الـ Commit المطابقة (Presentation & DI):** `feat(step-05): add dashboard blocs and responsive page with all four UI states`
 - **رسالة الـ Commit المطابقة (Tests):** `test(step-05): add bloc tests for the dashboard usecases`
+- **رسالة الـ Commit المطابقة (Docs):** `docs(step-05): document step 05 in README`
 - **نقطة التسليم للفريق (Team Handoff):** بعد بناء طبقة `domain/` النقية (Entities + Repository Contract + UseCases)، تصبح العقود البرمجية وحسابات العمل جاهزة لطبقتَي `data/` و `presentation/` دون أي اعتماد على `Flutter` أو `Dio`.
 
 ### الهدف
@@ -336,12 +337,17 @@ flutter test
 - **حسابات العمل داخل `UseCases`:** تنفيذ معادلات تحويل أونصة الذهب إلى جرام عيار 24 و21 وتحويل أكواد `WMO` داخل `UseCases` يمنع تسرب منطق العمل إلى الـ `Widgets`.
 - **اختيار `DashboardBloc` واحد بثلاث حالات فرعية مستقلة (`CardLoadState<T>`):** بدلاً من إنشاء ثلاثة `BLoCs` منفصلة تحتاج تنسيقاً معقداً عند `Pull-to-refresh`، يجمع `DashboardBloc` تنسيق التحديث الشامل في حدث واحد (`DashboardLoadAllRequested`) بينما يحتفظ لكل بطاقة بحالتها المستقلة (`gold`, `exchangeRate`, `weather`) وحدث إعادة المحاولة الخاص بها؛ وبذلك لا يؤثر فشل خدمة الطقس مثلاً على عرض بطاقتَي الذهب وسعر الصرف.
 
-### أمر التحقق
+### أمر التحقق وقائمة فحص المراجع (Verification & Reviewer Checklist)
 ```bash
 dart format .
 flutter analyze
 flutter test
 ```
+- **فحص المراجع (`Code Reviewer`):**
+  - التأكد من خلوّ `lib/features/dashboard/domain/` تماماً من أي استيراد لـ `flutter` أو `material_ui` أو `dio` أو `get_it`.
+  - التحقق من أن حسابات الذهب (عيار 24 و21) وتحويل كود الطقس `WMO` تتم داخل `UseCases` وليس داخل الـ `Widgets`.
+  - التحقق من معالجة جميع الحالات الأربعة (`Shimmer Loading`, `Error + Retry`, `Empty`, `Content`) في كل بطاقة دون تعطل التطبيق عند انقطاع الإنترنت.
+  - التأكد من تجاوب الصفحة عبر `ResponsiveLayout` (عمود للجوال، عمودان للتابلت، 3 أعمدة لسطح المكتب) وعمل `Pull-to-refresh`.
 
 ---
 
