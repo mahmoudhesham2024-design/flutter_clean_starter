@@ -67,6 +67,7 @@ lib/
 - [الخطوة 03: تهيئة عميل الشبكة وحاوية حقن الاعتماديات](#الخطوة-03-تهيئة-عميل-الشبكة-وحاوية-حقن-الاعتماديات)
 - [الخطوة 04: إعداد ثيم Material 3 وأداة التجاوب مع الشاشات ونقطة البداية](#الخطوة-04-إعداد-ثيم-material-3-وأداة-التجاوب-مع-الشاشات-ونقطة-البداية)
 - [الخطوة 05: إعداد مسارات التكامل المستمر التدريجية واختبارات التجاوب](#الخطوة-05-إعداد-مسارات-التكامل-المستمر-التدريجية-واختبارات-التجاوب)
+- [الخطوة 05: بناء ميزة لوحة المتابعة الحية (Dashboard Feature)](#الخطوة-05-بناء-ميزة-لوحة-المتابعة-الحية-dashboard-feature)
 
 ---
 
@@ -279,6 +280,43 @@ flutter test
   - التأكد من تطابق `.github/workflows/ci.yml` حرفياً مع `docs/workflows/level1_lint.yml`.
   - مراجعة وجود الملفات الأربعة كاملة داخل `docs/workflows/`.
   - التأكد من نجاح جميع الاختبارات في `test/widget_test.dart` و `test/core/responsive_test.dart` دون أخطاء.
+
+---
+
+## الخطوة 05: بناء ميزة لوحة المتابعة الحية (Dashboard Feature)
+
+### بطاقة المهمة الجماعية (Team Task Card)
+- **الدور المسؤول:** `Feature Developer (Full Vertical Slice)`
+- **الفرع المقترح (محاكاة الفريق):** `feat/step-05-dashboard`
+- **ربط التذكرة (محاكاة الفريق):** `Issue #6` → `PR #6 (Closes #6)`
+- **رسالة الـ Commit المطابقة (Domain):** `feat(step-05): add dashboard domain entities, repository contract and usecases`
+- **نقطة التسليم للفريق (Team Handoff):** بعد بناء طبقة `domain/` النقية (Entities + Repository Contract + UseCases)، تصبح العقود البرمجية وحسابات العمل جاهزة لطبقتَي `data/` و `presentation/` دون أي اعتماد على `Flutter` أو `Dio`.
+
+### الهدف
+تأسيس طبقة النطاق (`Domain Layer`) النقية لميزة `dashboard` التي تعرض ثلاث بطاقات حية (سعر الذهب في مصر عيار 24 و21، سعر صرف الدولار مقابل الجنيه، والطقس الحالي في القاهرة)، مع وضع كل الحسابات المشتقة داخل `UseCases` بدلاً من الواجهة.
+
+### الملفات المُنشأة / المُعدّلة
+- **`lib/features/dashboard/domain/entities/gold_spot_quote.dart`** *(جديد)*: كيان سعر أونصة الذهب الفوري بالدولار (`XAU`).
+- **`lib/features/dashboard/domain/entities/gold_price.dart`** *(جديد)*: كيان سعر الذهب المشتق في مصر (عيار 24 وعيار 21 بالجنيه المصري للجرام).
+- **`lib/features/dashboard/domain/entities/exchange_rate.dart`** *(جديد)*: كيان سعر صرف الدولار مقابل الجنيه (`USD -> EGP`).
+- **`lib/features/dashboard/domain/entities/raw_weather.dart`** *(جديد)*: كيان قياسات الطقس الخام من `Open-Meteo`.
+- **`lib/features/dashboard/domain/entities/weather_info.dart`** *(جديد)*: كيان الطقس النهائي مع الوصف العربي ونوع الحالة (`WeatherConditionType`) بلغة `Dart` نقية.
+- **`lib/features/dashboard/domain/repositories/dashboard_repository.dart`** *(جديد)*: العقد المجرد لجلب بيانات الذهب وسعر الصرف والطقس.
+- **`lib/features/dashboard/domain/usecases/get_gold_price_usecase.dart`** *(جديد)*: حالة استخدام تحسب `egpPerGram24k = (goldUsdPerOunce / 31.1035) * usdToEgp` و `egpPerGram21k = egpPerGram24k * 21 / 24`.
+- **`lib/features/dashboard/domain/usecases/get_exchange_rate_usecase.dart`** *(جديد)*: حالة استخدام لجلب سعر الصرف `USD -> EGP`.
+- **`lib/features/dashboard/domain/usecases/get_cairo_weather_usecase.dart`** *(جديد)*: حالة استخدام تحوّل `WMO weather_code` إلى وصف عربي وحالة دلالية (`WeatherConditionType`).
+- **`README.md`** *(تعديل)*: إضافة قسم الخطوة 05 وتوثيق طبقة `domain/`.
+
+### السبب المعماري
+- **عزل طبقة `domain/` بنسبة 100% (`Pure Dart`):** خلوّ جميع ملفات `domain/` من أي `import` لـ `flutter` أو `dio` أو `get_it` يضمن بقاء منطق العمل قابلاً للاختبار السريع وإعادة الاستخدام، بما في ذلك استخدام التعداد النقي `WeatherConditionType` بدلاً من `IconData` ليبقى ربط الأيقونات داخل طبقة `presentation/` فقط.
+- **حسابات العمل داخل `UseCases`:** تنفيذ معادلات تحويل أونصة الذهب إلى جرام عيار 24 و21 وتحويل أكواد `WMO` داخل `UseCases` يمنع تسرب منطق العمل إلى الـ `Widgets`.
+
+### أمر التحقق
+```bash
+dart format .
+flutter analyze
+flutter test
+```
 
 ---
 
