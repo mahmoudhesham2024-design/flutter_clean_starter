@@ -67,6 +67,7 @@ lib/
 - [الخطوة 03: تهيئة عميل الشبكة وحاوية حقن الاعتماديات](#الخطوة-03-تهيئة-عميل-الشبكة-وحاوية-حقن-الاعتماديات)
 - [الخطوة 04: إعداد ثيم Material 3 وأداة التجاوب مع الشاشات ونقطة البداية](#الخطوة-04-إعداد-ثيم-material-3-وأداة-التجاوب-مع-الشاشات-ونقطة-البداية)
 - [الخطوة 05: إعداد مسارات التكامل المستمر التدريجية واختبارات التجاوب](#الخطوة-05-إعداد-مسارات-التكامل-المستمر-التدريجية-واختبارات-التجاوب)
+- [الخطوة 06: بناء لوحة مهام الفريق الحية بالبث المباشر (Cloud Firestore Live Task Board)](#الخطوة-06-بناء-لوحة-مهام-الفريق-الحية-بالبث-المباشر-cloud-firestore-live-task-board)
 
 ---
 
@@ -279,6 +280,56 @@ flutter test
   - التأكد من تطابق `.github/workflows/ci.yml` حرفياً مع `docs/workflows/level1_lint.yml`.
   - مراجعة وجود الملفات الأربعة كاملة داخل `docs/workflows/`.
   - التأكد من نجاح جميع الاختبارات في `test/widget_test.dart` و `test/core/responsive_test.dart` دون أخطاء.
+
+---
+
+## الخطوة 06: بناء لوحة مهام الفريق الحية بالبث المباشر (Cloud Firestore Live Task Board)
+
+### بطاقة المهمة الجماعية (Team Task Card)
+- **الدور المسؤول:** `Feature Developer (Full Vertical Slice — Real-time)`
+- **الفرع:** `feat/firestore-live-tasks`
+- **رسالة الـ Commit المطابقة:** `feat(step-06): add real-time Cloud Firestore live task board feature`
+- **نقطة التسليم للفريق (Team Handoff):** توفّر هذه الخطوة ميزة `live_tasks` كاملة متصلة بـ `Cloud Firestore` عبر `StreamUseCase` و `emit.forEach` لتحديث المهام لحظياً بين جميع الأجهزة المتصلة.
+
+### الهدف
+بناء **لوحة مهام حيّة للفريق (Live Task Board)** تعمل بالبث المباشر (`Real-time`) مع `Cloud Firestore`:
+1. إضافة مهام جديدة بعنوان ووصف ومسؤول وأولوية (`منخفضة` / `متوسطة` / `عالية`).
+2. تغيير حالة أي مهمة لحظياً بين ثلاث حالات (`قيد الانتظار` / `جاري التنفيذ` / `مكتمل`) مع تزامن فوري على كل الشاشات.
+3. حذف المهام مع معالجة أخطاء الشبكة والصلاحيات بدون تعطل التطبيق.
+4. معالجة جميع حالات الواجهة الأربعة (`Shimmer Loading`, `Error + Retry`, `Empty State`, `Loaded Kanban Content`) مع تجاوب كامل عبر `ResponsiveLayout` (عمود واحد للجوال، عمودان للتابلت، 3 أعمدة لسطح المكتب).
+
+### الملفات المُنشأة / المُعدّلة
+- **`pubspec.yaml`** *(تعديل)*: إضافة `firebase_core: ^5.2.0` و `cloud_firestore: ^7.2.0`.
+- **`lib/firebase_options.dart`** *(جديد)*: ملف تهيئة مبدئي يُستبدل تلقائياً عند تشغيل `flutterfire configure`.
+- **`lib/features/live_tasks/domain/`** *(جديد — Pure Dart 100%)*: `TaskItem` (`TaskStatus`, `TaskPriority`), `LiveTasksRepository`, و4 حالات استخدام (`WatchTasksUseCase` المبني على `StreamUseCase`, `AddTaskUseCase`, `UpdateTaskStatusUseCase`, `DeleteTaskUseCase`).
+- **`lib/features/live_tasks/data/`** *(جديد)*: `TaskItemModel`، و `LiveTasksRemoteDataSource` المتصل بمجموعة `live_tasks` في `Cloud Firestore` عبر `snapshots()`، و `LiveTasksRepositoryImpl` لترجمة `RealtimeException` و `ServerException` إلى `Either<Failure, T>`.
+- **`lib/features/live_tasks/presentation/`** *(جديد)*: `LiveTasksBloc` (يستخدم `emit.forEach` لإدارة اشتراك البث الحي)، و `LiveTasksPage` المتجاوبة (1/2/3 أعمدة)، وودجتس `TaskCard` و `AddTaskDialog` و `TaskBoardShimmer` و `TaskBoardEmptyState` و `TaskBoardErrorState`.
+- **`lib/core/di/injection_container.dart`** و **`lib/main.dart`** *(تعديل)*: تسجيل `FirebaseFirestore` ومكونات `live_tasks` في `GetIt` وتهيئة `Firebase.initializeApp`.
+- **`test/features/live_tasks/`** و **`test/widget_test.dart`** *(جديد / تعديل)*: اختبارات وحدات و `bloc_test` + `mocktail` لتدفق البيانات الحية وحالات النجاح والفراغ والخطأ.
+
+### السبب المعماري
+- **تفعيل `StreamUseCase` و `emit.forEach`:** الاعتماد على `StreamUseCase<List<TaskItem>, NoParams>` مع `emit.forEach` داخل `LiveTasksBloc` يضمن إلغاء الاشتراك تلقائياً عند إغلاق الشاشة أو إعادة المحاولة ويمنع تسرب الذاكرة (`Memory Leaks`).
+- **عزل `Firebase` في طبقة `data/` و `External`:** طبقة `domain/` و `presentation/` خاليتان تماماً من أي `import` لـ `cloud_firestore` أو `firebase_core` مما يسهّل الاختبار السريع عبر `mocktail` بدون اتصال فعلي بـ Firebase.
+
+### خطوات ربط مشروع Firebase الحقيقي (مرة واحدة على جهازك)
+1. أنشئ مشروعاً مجانياً على [Firebase Console](https://console.firebase.google.com) وفعّل **Cloud Firestore** في وضع `Test mode`.
+2. شغّل أمر الربط التلقائي داخل مجلد المشروع لاستبدال `lib/firebase_options.dart` بمفاتيح مشروعك:
+   ```bash
+   dart pub global activate flutterfire_cli
+   flutterfire configure
+   ```
+3. شغّل التطبيق على نافذتين (مثلاً Chrome + محاكي Android أو تابين Chrome) وشاهد الإضافة وتغيير الحالة والحذف تتحدث لحظياً:
+   ```bash
+   flutter run -d chrome
+   ```
+
+### أمر التحقق
+```bash
+flutter pub get
+dart format .
+flutter analyze
+flutter test
+```
 
 ---
 

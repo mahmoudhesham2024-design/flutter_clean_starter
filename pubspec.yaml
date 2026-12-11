@@ -40,6 +40,8 @@ dependencies:
   get_it: ^9.3.0
   dio: ^5.11.1
   material_ui: ^1.11.1
+  firebase_core: ^5.2.0
+  cloud_firestore: ^7.2.0
 
 dev_dependencies:
   flutter_test:
